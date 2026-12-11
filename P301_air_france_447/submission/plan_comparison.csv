@@ -1,0 +1,5 @@
+plan,cells,find_probability_round_2,cumulative_find_probability
+bayesiano_posterior_x_deteccion,C03 C07 C09 C17 C19 C23,0.226,0.5232
+mayor_probabilidad_posterior,C07 C09 C14 C15 C17 C19,0.213,0.5152
+mayor_probabilidad_previa,C02 C03 C08 C09 C13 C14,0.174,0.4912
+repetir_ronda_1,C02 C03 C08 C12 C13 C14,0.1455,0.4736

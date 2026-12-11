@@ -1,0 +1,41 @@
+{
+  "rows": 18350,
+  "columns": [
+    "factory_id",
+    "machine_id",
+    "daily_units_produced",
+    "factory_date"
+  ],
+  "checks": [
+    {
+      "check": "schema",
+      "passed": true,
+      "details": {
+        "missing_columns": []
+      }
+    },
+    {
+      "check": "valid_dates",
+      "passed": true,
+      "details": {
+        "invalid_rows": 0
+      }
+    },
+    {
+      "check": "unique_key",
+      "passed": true,
+      "details": {
+        "duplicated_rows": 0
+      }
+    },
+    {
+      "check": "non_negative_production",
+      "passed": true,
+      "details": {
+        "negative_rows": 0
+      }
+    }
+  ],
+  "is_valid": true,
+  "file": "machine_throughput_export.csv"
+}

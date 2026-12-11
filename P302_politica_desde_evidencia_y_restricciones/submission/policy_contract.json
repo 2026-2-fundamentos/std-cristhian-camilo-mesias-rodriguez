@@ -1,0 +1,31 @@
+{
+  "policy_id": "P1",
+  "policy": "solo_mayor_beneficio",
+  "decision": "Asignación de cupos de aula reducida por grado",
+  "decision_owner": "Coordinación académica",
+  "decision_cadence": "Una vez por año escolar, antes de la matrícula",
+  "allocation": {
+    "grade_1": 8,
+    "grade_2": 24,
+    "grade_3": 8
+  },
+  "objective": "Maximizar el valor esperado total de los cupos asignados",
+  "constraints": {
+    "total_slots": 40,
+    "min_slots_per_grade": 8
+  },
+  "expected_value": 5520.0,
+  "exception_rule": "Si un grado no puede llenar su piso, los cupos sobrantes pasan al grado de mayor valor esperado",
+  "review_triggers": [
+    "Cambio en el número total de cupos o en el piso por grado",
+    "Nueva evidencia que altere el orden de los valores esperados por grado",
+    "Diferencia entre el valor observado y el esperado mayor al 10 %"
+  ],
+  "outcome_metric": "Valor realizado por grado frente al valor esperado",
+  "evidence": {
+    "case": "Project STAR",
+    "source_type": "derived_pedagogical_case",
+    "data_status": "Los cupos, valores esperados y alternativas son parámetros hipotéticos diseñados para una comparación controlada de políticas; no representan estimaciones publicadas.",
+    "limitation": "El caso ilustra cómo evidencia y restricciones conforman una política, no permite inferir efectos reales de Project STAR."
+  }
+}

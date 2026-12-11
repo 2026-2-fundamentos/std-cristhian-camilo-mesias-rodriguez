@@ -1,0 +1,2 @@
+recommended_policy_id,recommended_policy,expected_value,gap_to_optimum,runner_up_policy_id,value_over_runner_up,binding_constraints,rationale,limitation
+P1,solo_mayor_beneficio,5520,0.0,P2,160,piso de 8 cupos en grados 1 y 3; total de 40 cupos,Es la alternativa factible de mayor valor y coincide con el óptimo lineal: asigna el piso a los grados de menor valor y el resto al de mayor valor.,"El caso ilustra cómo evidencia y restricciones conforman una política, no permite inferir efectos reales de Project STAR."

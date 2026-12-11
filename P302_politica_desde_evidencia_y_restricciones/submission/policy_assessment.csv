@@ -1,0 +1,4 @@
+policy_id,policy,assigned_slots,expected_value,min_assigned_per_grade,meets_total_slots,meets_floor,feasible,value_per_slot,gap_to_optimum,rank
+P0,reparto_igualitario,40,4930,13,True,True,True,123.25,590.0,3.0
+P1,solo_mayor_beneficio,40,5520,8,True,True,True,138.0,0.0,1.0
+P2,prioridad_con_piso,40,5360,8,True,True,True,134.0,160.0,2.0

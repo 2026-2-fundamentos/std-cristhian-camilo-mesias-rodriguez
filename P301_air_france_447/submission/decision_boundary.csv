@@ -1,0 +1,26 @@
+rank,cell_id,posterior_probability,detection_probability,search_value,selected,boundary_value,margin_to_boundary,tied_at_boundary,min_detection_to_enter,contingency_action
+1,C07,0.0487,0.8,0.039,True,0.0312,0.0078,False,,"Buscar en ronda 2; si no hay hallazgo, actualizar la posterior y re-priorizar"
+2,C17,0.0487,0.8,0.039,True,0.0312,0.0078,False,,"Buscar en ronda 2; si no hay hallazgo, actualizar la posterior y re-priorizar"
+3,C23,0.0487,0.8,0.039,True,0.0312,0.0078,False,,"Buscar en ronda 2; si no hay hallazgo, actualizar la posterior y re-priorizar"
+4,C09,0.0974,0.4,0.039,True,0.0312,0.0078,False,,"Buscar en ronda 2; si no hay hallazgo, actualizar la posterior y re-priorizar"
+5,C19,0.0974,0.4,0.039,True,0.0312,0.0078,False,,"Buscar en ronda 2; si no hay hallazgo, actualizar la posterior y re-priorizar"
+6,C03,0.039,0.8,0.0312,True,0.0312,0.0,True,,Buscar en ronda 2; ganó el desempate y es la primera en ceder si se reduce el presupuesto
+7,C08,0.039,0.8,0.0312,False,0.0312,0.0,True,0.8,Empatada en la frontera; primera en entrar si hay presupuesto adicional o mejora su detección
+8,C14,0.0779,0.4,0.0312,False,0.0312,0.0,True,0.4,Empatada en la frontera; primera en entrar si hay presupuesto adicional o mejora su detección
+9,C06,0.0325,0.8,0.026,False,0.0312,-0.0052,False,0.96,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+10,C11,0.0325,0.8,0.026,False,0.0312,-0.0052,False,0.96,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+11,C13,0.0325,0.8,0.026,False,0.0312,-0.0052,False,0.96,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+12,C18,0.0325,0.8,0.026,False,0.0312,-0.0052,False,0.96,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+13,C22,0.0325,0.8,0.026,False,0.0312,-0.0052,False,0.96,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+14,C15,0.0649,0.4,0.026,False,0.0312,-0.0052,False,0.48,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+15,C04,0.0487,0.4,0.0195,False,0.0312,-0.0117,False,0.64,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+16,C20,0.0487,0.4,0.0195,False,0.0312,-0.0117,False,0.64,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+17,C02,0.0195,0.8,0.0156,False,0.0312,-0.0156,False,1.0,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+18,C01,0.0162,0.8,0.013,False,0.0312,-0.0182,False,1.0,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+19,C16,0.0162,0.8,0.013,False,0.0312,-0.0182,False,1.0,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+20,C21,0.0162,0.8,0.013,False,0.0312,-0.0182,False,1.0,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+21,C10,0.0325,0.4,0.013,False,0.0312,-0.0182,False,0.96,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+22,C24,0.0325,0.4,0.013,False,0.0312,-0.0182,False,0.96,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+23,C12,0.013,0.8,0.0104,False,0.0312,-0.0208,False,1.0,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+24,C05,0.0162,0.4,0.0065,False,0.0312,-0.0247,False,1.0,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas
+25,C25,0.0162,0.4,0.0065,False,0.0312,-0.0247,False,1.0,Esperar ronda 3; entra si mejora su detección o si fallan las celdas seleccionadas

@@ -1,0 +1,2 @@
+decision,recommended_policy_id,recommended_policy,expected_net_value,contacts,capacity_used,high_contact_share,rejected_infeasible,closest_alternative,rationale
+Política de contacto para la campaña,P1,solo_clientes_con_probabilidad_alta,17640.0,600,0.6,0.2,P3,P2,P2 supera a P1 solo en 0.34%; se elige P1 por usar 600 de 1000 contactos y 20% de exposición alta.
