@@ -1,3 +1,10 @@
+import pandas as pd
+
+
+def _tabla(nombre):
+    return pd.read_csv(f"data/{nombre}.tsv", sep="\t")
+
+
 def pregunta_06():
     """
     Usando `data/tbl1.tsv`, obtenga los valores distintos de la columna `c4`,
@@ -8,5 +15,4 @@ def pregunta_06():
 
         ["A", "B", "C", "D", "E", "F", "G"]
     """
-
-    raise NotImplementedError
+    return sorted(_tabla("tbl1")["c4"].str.upper().unique().tolist())

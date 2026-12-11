@@ -1,3 +1,10 @@
+import pandas as pd
+
+
+def _tabla(nombre):
+    return pd.read_csv(f"data/{nombre}.tsv", sep="\t")
+
+
 def pregunta_13():
     """
     Combine las tablas `data/tbl0.tsv` y `data/tbl2.tsv` usando la columna
@@ -14,5 +21,5 @@ def pregunta_13():
         C     81
         ...
     """
-
-    raise NotImplementedError
+    tabla = _tabla("tbl0").merge(_tabla("tbl2"), on="c0")
+    return tabla.groupby("c1")["c5b"].sum()

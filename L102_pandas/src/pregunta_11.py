@@ -1,3 +1,10 @@
+import pandas as pd
+
+
+def _tabla(nombre):
+    return pd.read_csv(f"data/{nombre}.tsv", sep="\t")
+
+
 def pregunta_11():
     """
     En `data/tbl1.tsv`, cada valor de la columna `c0` aparece en varias
@@ -14,5 +21,9 @@ def pregunta_11():
         2    2  a,c,e,f
         ...
     """
-
-    raise NotImplementedError
+    tabla = _tabla("tbl1")
+    return (
+        tabla.groupby("c0")["c4"]
+        .apply(lambda letras: ",".join(sorted(letras)))
+        .reset_index()
+    )

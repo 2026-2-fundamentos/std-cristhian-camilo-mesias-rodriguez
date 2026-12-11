@@ -1,4 +1,26 @@
+from pathlib import Path
+
+import numpy as np
 import pandas as pd
+
+DISCOUNT_BANDS = ["0%", "1%-5%", "6%-10%", "más de 10%"]
+
+
+def _resumir(df):
+    perdidas = df["Profit"] < 0
+    ventas = df["Sales"].sum()
+    utilidad = df["Profit"].sum()
+    return pd.Series(
+        {
+            "lines": len(df),
+            "sales": round(ventas, 2),
+            "profit": round(utilidad, 4),
+            "profit_margin": round(utilidad / ventas, 4),
+            "loss_lines": int(perdidas.sum()),
+            "loss_line_rate": round(perdidas.mean(), 4),
+            "lost_profit": round(-df.loc[perdidas, "Profit"].sum(), 4),
+        }
+    )
 
 
 def pregunta_01() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -50,4 +72,73 @@ def pregunta_01() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         ...
     """
 
-    raise NotImplementedError
+    df = pd.read_csv(
+        "data/superstore_orders.csv.gz",
+        sep=";",
+        decimal=",",
+        encoding="utf-8-sig",
+    )
+
+    resumen = _resumir(df)
+    resumen["orders"] = df["Order ID"].nunique()
+    profitability = resumen.to_frame().T[
+        [
+            "lines",
+            "orders",
+            "sales",
+            "profit",
+            "profit_margin",
+            "loss_lines",
+            "loss_line_rate",
+            "lost_profit",
+        ]
+    ]
+    profitability = profitability.astype(
+        {"lines": int, "orders": int, "loss_lines": int}
+    )
+
+    descuento = df["Discount"].round(4)
+    df["discount_band"] = np.select(
+        [descuento == 0, descuento <= 0.05, descuento <= 0.10],
+        DISCOUNT_BANDS[:3],
+        default=DISCOUNT_BANDS[3],
+    )
+    discounts = (
+        df.groupby("discount_band")[["Sales", "Profit"]]
+        .apply(_resumir)
+        .reindex(DISCOUNT_BANDS)
+        .dropna(how="all")
+        .reset_index()
+    )
+    discounts = discounts[
+        [
+            "discount_band",
+            "lines",
+            "sales",
+            "profit",
+            "profit_margin",
+            "loss_line_rate",
+            "lost_profit",
+        ]
+    ].astype({"lines": int})
+
+    columnas_segmento = ["Customer Segment", "Product Category"]
+    segments = (
+        df.groupby(columnas_segmento)[["Sales", "Profit"]].apply(_resumir).reset_index()
+    )
+    segments = (
+        segments[segments["lines"] >= 100]
+        .sort_values("lost_profit", ascending=False)
+        .head(5)
+    )
+    segments = segments[
+        columnas_segmento + ["lines", "sales", "profit", "profit_margin", "lost_profit"]
+    ].astype({"lines": int})
+
+    salida = Path("submission")
+    salida.mkdir(parents=True, exist_ok=True)
+    profitability.to_csv(salida / "profitability_summary.csv", index=False)
+    discounts.to_csv(salida / "discount_summary.csv", index=False)
+    segments.to_csv(salida / "priority_segments.csv", index=False)
+
+    return profitability, discounts, segments

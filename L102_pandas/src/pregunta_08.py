@@ -1,3 +1,10 @@
+import pandas as pd
+
+
+def _tabla(nombre):
+    return pd.read_csv(f"data/{nombre}.tsv", sep="\t")
+
+
 def pregunta_08():
     """
     Retorne la tabla `data/tbl0.tsv` completa con una columna adicional
@@ -11,5 +18,6 @@ def pregunta_08():
         2    2  B   5  1998-05-02     7
         ...
     """
-
-    raise NotImplementedError
+    tabla = _tabla("tbl0")
+    tabla["suma"] = tabla["c0"] + tabla["c2"]
+    return tabla

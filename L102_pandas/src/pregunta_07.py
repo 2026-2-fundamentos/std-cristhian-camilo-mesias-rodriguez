@@ -1,3 +1,10 @@
+import pandas as pd
+
+
+def _tabla(nombre):
+    return pd.read_csv(f"data/{nombre}.tsv", sep="\t")
+
+
 def pregunta_07():
     """
     Usando `data/tbl0.tsv`, sume los valores de la columna `c2` para cada
@@ -12,5 +19,4 @@ def pregunta_07():
         C    27
         ...
     """
-
-    raise NotImplementedError
+    return _tabla("tbl0").groupby("c1")["c2"].sum()

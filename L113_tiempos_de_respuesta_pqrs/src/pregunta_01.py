@@ -1,4 +1,45 @@
+from pathlib import Path
+
+import numpy as np
 import pandas as pd
+
+DEADLINE_BUSINESS_DAYS = 15
+CHANNELS = {
+    "letter": "data/historical_requests_letter.csv.gz",
+    "web": "data/historical_requests_web.csv.gz",
+}
+DAY_NAMES = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+]
+
+
+def _cargar():
+    canales = []
+    for canal, ruta in CHANNELS.items():
+        df = pd.read_csv(ruta).drop_duplicates()
+        df["channel"] = canal
+        canales.append(df)
+    df = pd.concat(canales, ignore_index=True)
+
+    df["in_date"] = pd.to_datetime(df["in_date"])
+    df["out_date"] = pd.to_datetime(df["out_date"])
+    df["answered"] = df["out_date"].notna()
+
+    respondidas = df["answered"]
+    entrada = df.loc[respondidas, "in_date"].to_numpy(dtype="datetime64[D]")
+    salida = df.loc[respondidas, "out_date"].to_numpy(dtype="datetime64[D]")
+    df["calendar_days"] = (df["out_date"] - df["in_date"]).dt.days
+    df["business_days"] = np.nan
+    df.loc[respondidas, "business_days"] = np.busday_count(entrada + 1, salida + 1)
+    df["on_time"] = df["answered"] & (df["business_days"] <= DEADLINE_BUSINESS_DAYS)
+    df["year"] = df["in_date"].dt.year
+    return df
 
 
 def pregunta_01() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -61,4 +102,62 @@ def pregunta_01() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         ...
     """
 
-    raise NotImplementedError
+    df = _cargar()
+
+    channels = (
+        df.groupby("channel")
+        .agg(
+            requests=("answered", "size"),
+            answered=("answered", "sum"),
+            median_business_days=("business_days", "median"),
+            on_time_rate=("on_time", "mean"),
+        )
+        .reset_index()
+        .sort_values("channel")
+    )
+    channels["pending"] = channels["requests"] - channels["answered"]
+    channels = channels[
+        [
+            "channel",
+            "requests",
+            "answered",
+            "pending",
+            "median_business_days",
+            "on_time_rate",
+        ]
+    ]
+
+    yearly = (
+        df.assign(pending=~df["answered"])
+        .groupby(["year", "channel"])
+        .agg(
+            requests=("answered", "size"),
+            pending=("pending", "sum"),
+            on_time_rate=("on_time", "mean"),
+        )
+        .reset_index()
+        .sort_values(["year", "channel"])
+    )
+
+    days = (
+        df.groupby("day_name")
+        .agg(
+            requests=("answered", "size"),
+            median_calendar_days=("calendar_days", "median"),
+            median_business_days=("business_days", "median"),
+        )
+        .reindex(DAY_NAMES)
+        .rename_axis("day_name")
+        .reset_index()
+    )
+
+    for tabla in [channels, yearly]:
+        tabla["on_time_rate"] = tabla["on_time_rate"].round(4)
+
+    salida = Path("submission")
+    salida.mkdir(parents=True, exist_ok=True)
+    channels.to_csv(salida / "channel_summary.csv", index=False)
+    yearly.to_csv(salida / "yearly_summary.csv", index=False)
+    days.to_csv(salida / "entry_day_summary.csv", index=False)
+
+    return channels, yearly, days

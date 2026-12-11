@@ -1,4 +1,49 @@
-import pandas as pd
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+
+def _dibujar_mapa_de_calor(retencion, ruta):
+    matriz = retencion.pivot(
+        index="cohort_month", columns="period_index", values="retention_rate"
+    )
+    valores = np.ma.masked_invalid(matriz.to_numpy(dtype=float))
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    imagen = ax.imshow(valores, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+
+    for i in range(matriz.shape[0]):
+        for j in range(matriz.shape[1]):
+            valor = matriz.iat[i, j]
+            if pd.notna(valor):
+                ax.text(
+                    j,
+                    i,
+                    f"{valor:.0%}",
+                    ha="center",
+                    va="center",
+                    color="white" if valor > 0.6 else "black",
+                    fontsize=9,
+                )
+
+    ax.set_xticks(range(matriz.shape[1]), matriz.columns)
+    ax.set_yticks(range(matriz.shape[0]), matriz.index)
+    ax.set_xlabel("Meses desde la primera compra (period_index)")
+    ax.set_ylabel("Cohorte (mes de la primera compra)")
+    ax.set_title("Retención de clientes por cohorte")
+    barra = fig.colorbar(imagen, ax=ax)
+    barra.ax.yaxis.set_major_formatter(
+        matplotlib.ticker.PercentFormatter(xmax=1, decimals=0)
+    )
+    fig.tight_layout()
+    fig.savefig(ruta, dpi=120)
+    plt.close(fig)
 
 
 def build_cohort_analysis() -> pd.DataFrame:
@@ -44,4 +89,39 @@ def build_cohort_analysis() -> pd.DataFrame:
         ...
     """
 
-    raise NotImplementedError
+    df = pd.read_csv("data/sales.csv.gz", parse_dates=["OrderDate"])
+    df["order_month"] = df["OrderDate"].dt.to_period("M")
+    df["cohort"] = df.groupby("CustomerID")["order_month"].transform("min")
+    df["period_index"] = (df["order_month"] - df["cohort"]).apply(lambda p: p.n)
+
+    retencion = (
+        df.groupby(["cohort", "period_index"])["CustomerID"]
+        .nunique()
+        .rename("active_customers")
+        .reset_index()
+        .sort_values(["cohort", "period_index"])
+    )
+    tamanos = retencion[retencion["period_index"] == 0].set_index("cohort")[
+        "active_customers"
+    ]
+    retencion["cohort_size"] = retencion["cohort"].map(tamanos)
+    retencion["retention_rate"] = (
+        retencion["active_customers"] / retencion["cohort_size"]
+    ).round(4)
+    retencion["cohort_month"] = retencion["cohort"].astype(str)
+    retencion = retencion[
+        [
+            "cohort_month",
+            "period_index",
+            "active_customers",
+            "cohort_size",
+            "retention_rate",
+        ]
+    ].reset_index(drop=True)
+
+    salida = Path("submission")
+    salida.mkdir(parents=True, exist_ok=True)
+    retencion.to_csv(salida / "cohort_retention.csv", index=False)
+    _dibujar_mapa_de_calor(retencion, salida / "cohort_retention_heatmap.png")
+
+    return retencion

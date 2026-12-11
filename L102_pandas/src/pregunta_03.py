@@ -1,3 +1,10 @@
+import pandas as pd
+
+
+def _tabla(nombre):
+    return pd.read_csv(f"data/{nombre}.tsv", sep="\t")
+
+
 def pregunta_03():
     """
     Usando `data/tbl0.tsv`, cuente cuántos registros hay para cada categoría
@@ -12,5 +19,4 @@ def pregunta_03():
         C     5
         ...
     """
-
-    raise NotImplementedError
+    return _tabla("tbl0")["c1"].value_counts().sort_index()

@@ -1,3 +1,35 @@
+import json
+import re
+from pathlib import Path
+
+import pandas as pd
+
+REQUIRED_COLUMNS = [
+    "supplier_id",
+    "supplier",
+    "country",
+    "city",
+    "purchase_date",
+    "amount",
+    "discount",
+    "weight",
+    "units",
+    "unit_price",
+    "contact_email",
+]
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _normalizar_encabezado(nombre):
+    nombre = nombre.replace("\ufeff", "").strip().lower()
+    return re.sub(r"\s+", "_", nombre)
+
+
+def _es_faltante(valor):
+    return valor.strip() == "" or valor.strip() == "N/A"
+
+
 def main():
     """
     Antes de limpiar o analizar un conjunto de datos, un analista debe
@@ -48,4 +80,47 @@ def main():
         }
     """
 
-    raise NotImplementedError
+    df = pd.read_csv(
+        "data/ventas.csv.gz",
+        dtype=str,
+        keep_default_na=False,
+        encoding="utf-8",
+    )
+    df.columns = [_normalizar_encabezado(columna) for columna in df.columns]
+
+    faltantes = df.apply(lambda columna: columna.map(_es_faltante))
+
+    supplier_ids = df["supplier_id"].str.strip()
+
+    emails = df["contact_email"].str.strip()
+    emails_invalidos = (~emails.map(lambda e: bool(EMAIL_PATTERN.match(e)))) & ~(
+        faltantes["contact_email"]
+    )
+
+    unidades = pd.to_numeric(df["units"].str.strip(), errors="coerce").dropna()
+    unidades_invalidas = ~((unidades > 0) & (unidades == unidades.round()))
+
+    report = {
+        "row_count": int(len(df)),
+        "column_count": int(df.shape[1]),
+        "missing_required_columns": sorted(set(REQUIRED_COLUMNS) - set(df.columns)),
+        "unexpected_columns": sorted(set(df.columns) - set(REQUIRED_COLUMNS)),
+        "duplicate_row_count": int(df.duplicated().sum()),
+        "duplicate_supplier_id_row_count": int(
+            supplier_ids.duplicated(keep=False).sum()
+        ),
+        "missing_value_count_by_column": {
+            columna: int(faltantes[columna].sum()) for columna in df.columns
+        },
+        "invalid_email_count": int(emails_invalidos.sum()),
+        "invalid_unit_count": int(unidades_invalidas.sum()),
+        "country_values": sorted(df["country"].unique().tolist()),
+    }
+
+    salida = Path("submission/data_quality_report.json")
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    salida.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+    return report
