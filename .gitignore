@@ -222,3 +222,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Archivos temporales generados al ejecutar las actividades
+*/temp/*
+!*/temp/.gitkeep

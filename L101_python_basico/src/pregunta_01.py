@@ -1,4 +1,9 @@
+import csv
+import gzip
+
 def pregunta_01():
+    
+
     """
     Calcule la suma de los valores de la segunda columna (`value`) del
     archivo `data/data.csv.gz` y retorne el resultado como un número entero.
@@ -8,4 +13,8 @@ def pregunta_01():
         214
     """
 
-    raise NotImplementedError
+    with gzip.open('data/data.csv.gz', 'rt') as file:
+        reader = csv.reader(file, delimiter="\t")
+        total = sum(int(row[1]) for row in reader)    
+    return total 
+

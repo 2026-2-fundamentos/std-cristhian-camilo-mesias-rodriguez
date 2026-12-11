@@ -8,5 +8,6 @@ def pregunta_02():
 
         [("A", 8), ("B", 7), ("C", 5), ...]
     """
+    
 
     raise NotImplementedError

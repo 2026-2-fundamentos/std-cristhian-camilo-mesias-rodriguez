@@ -1,5 +1,6 @@
 import glob
 import os.path
+import shutil
 import string
 import time
 from pathlib import Path
@@ -109,6 +110,16 @@ with open(f"{OUTPUT_FOLDER}/part-00000", "w", encoding="utf-8") as f:
 
 with open(f"{OUTPUT_FOLDER}/_SUCCESS", "w", encoding="utf-8") as f:
     f.write("")
+
+
+# Copia de los resultados a la carpeta de entrega
+# -----------------------------------------------------------------------------
+
+os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
+for file in glob.glob(f"{SUBMISSION_FOLDER}/*"):
+    os.remove(file)
+for file in glob.glob(f"{OUTPUT_FOLDER}/*"):
+    shutil.copy2(file, SUBMISSION_FOLDER)
 
 
 # Reporte de tiempo de ejecución
